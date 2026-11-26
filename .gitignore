@@ -1,0 +1,36 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+*.tmp
+.vs/
+TestResults/
+*.trx
+*.coverage
+*.db
+*.db-shm
+*.db-wal
+backend/src/QuanLyCuaHangSach.Api/appsettings.Development.json
+backend/src/QuanLyCuaHangSach.Api/appsettings.Local.json
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# IDE & OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
