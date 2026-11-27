@@ -1,6 +1,6 @@
 # Hệ thống quản lý cửa hàng sách
 
-Ứng dụng quản lý nghiệp vụ cửa hàng sách bán lẻ được xây dựng theo báo cáo Phân tích thiết kế hệ thống thông tin 
+
 
 ---
 
