@@ -34,6 +34,14 @@ public class DonDatNCCConfiguration : IEntityTypeConfiguration<DonDatNCC>
             .HasForeignKey(x => x.NhaCungCapID)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Khóa ngoại NguoiLapID và NguoiDuyetID -> TAIKHOAN sẽ được nối khi hoàn thiện nhóm E (TaiKhoan).
+        builder.HasOne(x => x.NguoiLap)
+            .WithMany()
+            .HasForeignKey(x => x.NguoiLapID)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.NguoiDuyet)
+            .WithMany()
+            .HasForeignKey(x => x.NguoiDuyetID)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

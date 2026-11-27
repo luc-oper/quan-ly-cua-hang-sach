@@ -16,6 +16,8 @@ public class DonDatNCC
     public int? NguoiDuyetID { get; set; }
 
     public NhaCungCap NhaCungCap { get; set; } = null!;
+    public TaiKhoan NguoiLap { get; set; } = null!;
+    public TaiKhoan? NguoiDuyet { get; set; }
     public ICollection<ChiTietDonDat> ChiTiets { get; set; } = new List<ChiTietDonDat>();
     public ICollection<PhieuNhap> PhieuNhaps { get; set; } = new List<PhieuNhap>();
 }

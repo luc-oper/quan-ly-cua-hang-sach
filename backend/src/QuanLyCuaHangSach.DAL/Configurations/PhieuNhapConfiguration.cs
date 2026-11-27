@@ -37,6 +37,14 @@ public class PhieuNhapConfiguration : IEntityTypeConfiguration<PhieuNhap>
             .HasForeignKey(x => x.DonDatNCCID)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Khóa ngoại NguoiLapID và NguoiDuyetID -> TAIKHOAN sẽ được nối khi hoàn thiện nhóm E (TaiKhoan).
+        builder.HasOne(x => x.NguoiLap)
+            .WithMany()
+            .HasForeignKey(x => x.NguoiLapID)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.NguoiDuyet)
+            .WithMany()
+            .HasForeignKey(x => x.NguoiDuyetID)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

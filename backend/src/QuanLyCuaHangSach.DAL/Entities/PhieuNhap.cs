@@ -18,6 +18,8 @@ public class PhieuNhap
     public int? NguoiDuyetID { get; set; }
 
     public DonDatNCC DonDatNCC { get; set; } = null!;
+    public TaiKhoan NguoiLap { get; set; } = null!;
+    public TaiKhoan? NguoiDuyet { get; set; }
     public ICollection<ChiTietPhieuNhap> ChiTiets { get; set; } = new List<ChiTietPhieuNhap>();
 
     public decimal TinhTongTien() => ChiTiets.Sum(c => c.ThanhTien);
