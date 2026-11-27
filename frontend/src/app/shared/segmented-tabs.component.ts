@@ -41,8 +41,8 @@ export interface SegmentedTabItem {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      height: 36px;
-      padding: 0 14px;
+      min-height: 36px;
+      padding: 6px 14px;
       border: none;
       border-radius: 9px;
       background: transparent;
@@ -50,6 +50,7 @@ export interface SegmentedTabItem {
       font-family: inherit;
       font-size: 13px;
       font-weight: 500;
+      white-space: nowrap;
       cursor: pointer;
       transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
     }

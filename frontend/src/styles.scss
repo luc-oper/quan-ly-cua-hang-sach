@@ -79,6 +79,7 @@ body {
   box-shadow: var(--shadow-card);
   padding: 24px;
   margin-bottom: 20px;
+  min-width: 0;
 }
 
 .tieu-de-uc {
@@ -196,6 +197,8 @@ body {
 .mt-input,
 .mt-select {
   height: 42px;
+  max-width: 100%;
+  min-width: 0;
   padding: 0 14px;
   border-radius: var(--radius-control);
   border: 1px solid var(--line);

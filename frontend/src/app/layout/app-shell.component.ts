@@ -273,6 +273,36 @@ interface NavItem {
     .shell__content {
       padding: var(--content-padding);
       flex: 1;
+      min-width: 0;
+    }
+    @media (max-width: 960px) {
+      .shell {
+        flex-direction: column;
+      }
+      .shell__sidebar {
+        width: 100%;
+        padding: 14px 16px;
+      }
+      .shell__brand {
+        padding: 0 0 12px 0;
+        margin-bottom: 10px;
+      }
+      .shell__nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .shell__user-card {
+        display: none;
+      }
+      .shell__topbar {
+        height: auto;
+        padding: 12px 16px;
+        flex-wrap: wrap;
+      }
+      .shell__content {
+        padding: 18px 16px;
+      }
     }
   `]
 })
