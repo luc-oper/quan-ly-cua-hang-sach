@@ -1,4 +1,4 @@
-# Hệ thống quản lý cửa hàng sách (Nhóm 8 – PTTKHT)
+# Hệ thống quản lý cửa hàng sách
 
 Ứng dụng quản lý nghiệp vụ cửa hàng sách bán lẻ được xây dựng theo báo cáo Phân tích thiết kế hệ thống thông tin (**Nhóm 8**): **15 ca sử dụng (UC01–UC15)**, **18 bảng dữ liệu**, **26 khóa ngoại**, kiến trúc **3 tầng** và phân quyền theo **3 vai trò** (`BanQuanLy`, `NhanVienKho`, `ThuNgan`).
 
