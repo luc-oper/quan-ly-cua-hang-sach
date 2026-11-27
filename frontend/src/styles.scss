@@ -156,7 +156,7 @@ body {
 
 .bo-cuc-hai-cot {
   display: grid;
-  grid-template-columns: 360px 1fr;
+  grid-template-columns: 320px minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }

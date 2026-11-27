@@ -1,97 +1,133 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { AlertTriangle, BookPlus, CheckCircle2, LucideAngularModule, MapPin, SearchCheck } from 'lucide-angular';
 import { ApiService } from '../../core/api.service';
 import { NxbItem, SachTomTatDto, TheLoaiItem, ViTriItem, layThongBaoLoi } from '../../core/models';
+import { MtButtonComponent } from '../../shared/mt-button.component';
 
 @Component({
   selector: 'app-giao-dien-them-sach',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatSnackBarModule],
+  imports: [FormsModule, MatSnackBarModule, LucideAngularModule, MtButtonComponent],
   template: `
-    <p class="phu-de-uc">MH05 · UC03 («include» UC05) · Thêm đầu sách mới và thiết lập vị trí lưu trữ</p>
-
     <div class="the-noi-dung">
       @if (loi()) {
         <div class="banner-thong-bao loi">{{ loi() }}</div>
       }
       @if (canhBaoTrung()) {
-        <div class="banner-thong-bao canh-bao">⚠ {{ canhBaoTrung() }}</div>
+        <div class="banner-thong-bao canh-bao">
+          <lucide-icon [img]="AlertIcon" [size]="18" />
+          <span>{{ canhBaoTrung() }}</span>
+        </div>
       }
 
       @if (!sachVuaTao()) {
-        <h3 style="margin:0 0 12px 0;">Bước 1: Nhập thông tin đầu sách</h3>
-        <div class="luoi-form">
-          <mat-form-field appearance="outline">
-            <mat-label>Mã vạch (bỏ trống để tự sinh EAN-13)</mat-label>
-            <input matInput [(ngModel)]="form.maVach" />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Tên sách *</mat-label>
-            <input matInput [(ngModel)]="form.tenSach" required />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Tác giả *</mat-label>
-            <input matInput [(ngModel)]="form.tacGia" required />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Thể loại *</mat-label>
-            <mat-select [(ngModel)]="form.theLoaiID">
-              @for (tl of theLoais(); track tl.id) {
-                <mat-option [value]="tl.id">{{ tl.tenTheLoai }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Nhà xuất bản *</mat-label>
-            <mat-select [(ngModel)]="form.nhaXuatBanID">
-              @for (n of nxbs(); track n.id) {
-                <mat-option [value]="n.id">{{ n.tenNXB }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Năm xuất bản *</mat-label>
-            <input matInput type="number" [(ngModel)]="form.namXuatBan" />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Giá bán (VNĐ) *</mat-label>
-            <input matInput type="number" [(ngModel)]="form.giaBan" />
-          </mat-form-field>
+        <div class="step-head">
+          <span class="step-badge">Bước 1 / 2 · UC03</span>
+          <h3>Nhập thông tin đầu sách mới</h3>
         </div>
 
-        <div style="display:flex; gap:10px; margin-top:10px;">
-          <button mat-stroked-button (click)="kiemTraTrung()">Kiểm tra đầu sách trùng</button>
-          <button mat-flat-button class="nut-chinh" (click)="luuSach()">Lưu sách & chuyển sang gán vị trí</button>
+        <div class="luoi-form">
+          <div class="mt-field">
+            <label for="themMaVach">Mã vạch (để trống để tự sinh EAN-13)</label>
+            <input id="themMaVach" class="mt-input" [(ngModel)]="form.maVach" placeholder="Quét hoặc nhập mã vạch" />
+          </div>
+          <div class="mt-field">
+            <label for="themTenSach">Tên sách *</label>
+            <input id="themTenSach" class="mt-input" [(ngModel)]="form.tenSach" placeholder="Nhập tên sách" />
+          </div>
+          <div class="mt-field">
+            <label for="themTacGia">Tác giả *</label>
+            <input id="themTacGia" class="mt-input" [(ngModel)]="form.tacGia" placeholder="Nhập tên tác giả" />
+          </div>
+          <div class="mt-field">
+            <label for="themTheLoai">Thể loại *</label>
+            <select id="themTheLoai" class="mt-select" [(ngModel)]="form.theLoaiID">
+              @for (tl of theLoais(); track tl.id) {
+                <option [ngValue]="tl.id">{{ tl.tenTheLoai }}</option>
+              }
+            </select>
+          </div>
+          <div class="mt-field">
+            <label for="themNxb">Nhà xuất bản *</label>
+            <select id="themNxb" class="mt-select" [(ngModel)]="form.nhaXuatBanID">
+              @for (n of nxbs(); track n.id) {
+                <option [ngValue]="n.id">{{ n.tenNXB }}</option>
+              }
+            </select>
+          </div>
+          <div class="mt-field">
+            <label for="themNamXb">Năm xuất bản *</label>
+            <input id="themNamXb" type="number" class="mt-input" [(ngModel)]="form.namXuatBan" />
+          </div>
+          <div class="mt-field">
+            <label for="themGiaBan">Giá bán (VNĐ) *</label>
+            <input id="themGiaBan" type="number" class="mt-input" [(ngModel)]="form.giaBan" />
+          </div>
+        </div>
+
+        <div class="action-row">
+          <app-mt-button variant="secondary" (clicked)="kiemTraTrung()">
+            <lucide-icon [img]="ScanIcon" [size]="16" />
+            <span>Kiểm tra trùng đầu sách</span>
+          </app-mt-button>
+          <app-mt-button variant="primary" (clicked)="luuSach()">
+            <lucide-icon [img]="BookPlusIcon" [size]="16" />
+            <span>Lưu sách &amp; gán vị trí (UC05)</span>
+          </app-mt-button>
         </div>
       } @else {
         <div class="banner-thong-bao thanh-cong">
-          ✅ Đã thêm đầu sách <strong>{{ sachVuaTao()!.maSach }}</strong> – {{ sachVuaTao()!.tenSach }} (tồn kho khởi tạo: 0).
+          <lucide-icon [img]="CheckIcon" [size]="18" />
+          <span>Đã thêm đầu sách <strong>{{ sachVuaTao()!.maSach }}</strong> – {{ sachVuaTao()!.tenSach }} (tồn kho khởi tạo: 0).</span>
         </div>
-        <h3 style="margin:0 0 12px 0;">Bước 2 (UC05): Thiết lập vị trí lưu trữ</h3>
+
+        <div class="step-head">
+          <span class="step-badge">Bước 2 / 2 · UC05 («include»)</span>
+          <h3>Thiết lập vị trí lưu trữ chính</h3>
+        </div>
+
         <div class="luoi-form">
-          <mat-form-field appearance="outline">
-            <mat-label>Chọn vị trí kệ</mat-label>
-            <mat-select [(ngModel)]="viTriChon">
+          <div class="mt-field">
+            <label for="themViTri">Chọn vị trí kệ</label>
+            <select id="themViTri" class="mt-select" [(ngModel)]="viTriChon">
+              <option [ngValue]="null">-- Chọn vị trí lưu trữ --</option>
               @for (vt of viTris(); track vt.id) {
-                <mat-option [value]="vt.id">{{ vt.maViTri }} – {{ vt.khuVuc }} · {{ vt.dayKe }} · {{ vt.nganKe }}</mat-option>
+                <option [ngValue]="vt.id">{{ vt.maViTri }} – {{ vt.khuVuc }} · {{ vt.dayKe }} · {{ vt.nganKe }}</option>
               }
-            </mat-select>
-          </mat-form-field>
+            </select>
+          </div>
         </div>
-        <div style="display:flex; gap:10px; margin-top:10px;">
-          <button mat-flat-button class="nut-chinh" [disabled]="!viTriChon" (click)="ganViTri()">Lưu vị trí kệ</button>
-          <button mat-stroked-button (click)="themTiep()">Bỏ qua (thiết lập sau) & thêm sách khác</button>
+
+        <div class="action-row">
+          <app-mt-button variant="primary" [disabled]="!viTriChon" (clicked)="ganViTri()">
+            <lucide-icon [img]="MapPinIcon" [size]="16" />
+            <span>Lưu vị trí kệ</span>
+          </app-mt-button>
+          <app-mt-button variant="secondary" (clicked)="themTiep()">
+            <span>Bỏ qua (thiết lập sau) &amp; thêm sách khác</span>
+          </app-mt-button>
         </div>
       }
     </div>
-  `
+  `,
+  styles: [`
+    .step-head { margin-bottom: 16px; }
+    .step-badge { display: inline-block; padding: 3px 10px; border-radius: var(--radius-chip); background: var(--brand-50); color: var(--brand-700); font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .step-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text-primary); }
+    .mt-field { display: flex; flex-direction: column; gap: 6px; }
+    .mt-field label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+    .action-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  `]
 })
 export class GiaoDienThemSachComponent implements OnInit {
+  readonly BookPlusIcon = BookPlus;
+  readonly ScanIcon = SearchCheck;
+  readonly CheckIcon = CheckCircle2;
+  readonly AlertIcon = AlertTriangle;
+  readonly MapPinIcon = MapPin;
+
   readonly theLoais = signal<TheLoaiItem[]>([]);
   readonly nxbs = signal<NxbItem[]>([]);
   readonly viTris = signal<ViTriItem[]>([]);

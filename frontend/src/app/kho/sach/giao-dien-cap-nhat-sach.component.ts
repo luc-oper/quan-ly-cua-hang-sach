@@ -1,76 +1,92 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { LucideAngularModule, Save, Search } from 'lucide-angular';
 import { ApiService } from '../../core/api.service';
 import { NxbItem, SachTomTatDto, TheLoaiItem, layThongBaoLoi } from '../../core/models';
+import { MtButtonComponent } from '../../shared/mt-button.component';
 
 @Component({
   selector: 'app-giao-dien-cap-nhat-sach',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatSnackBarModule],
+  imports: [FormsModule, MatSnackBarModule, LucideAngularModule, MtButtonComponent],
   template: `
-    <p class="phu-de-uc">MH06 · UC04 · Cập nhật thông tin sách (không sửa mã sách)</p>
     <div class="the-noi-dung">
+      <p class="phu-de-uc">MH06 · UC04 · Cập nhật thông tin đầu sách (mã sách giữ nguyên)</p>
       @if (loi()) {
         <div class="banner-thong-bao loi">{{ loi() }}</div>
       }
+
       <div class="thanh-cong-cu">
-        <mat-form-field appearance="outline" style="min-width:260px;">
-          <mat-label>Nhập mã sách (vd: S00001)</mat-label>
-          <input matInput [(ngModel)]="maSachTim" (keyup.enter)="taiSach()" />
-        </mat-form-field>
-        <button mat-flat-button class="nut-chinh" (click)="taiSach()">Tải thông tin</button>
+        <input
+          class="mt-input"
+          style="min-width:260px;"
+          [(ngModel)]="maSachTim"
+          (keyup.enter)="taiSach()"
+          placeholder="Nhập mã sách (vd: S00001)" />
+        <app-mt-button variant="primary" (clicked)="taiSach()">
+          <lucide-icon [img]="SearchIcon" [size]="15" />
+          <span>Tải thông tin</span>
+        </app-mt-button>
       </div>
 
       @if (sach(); as s) {
         <div class="luoi-form">
-          <mat-form-field appearance="outline">
-            <mat-label>Mã sách (chỉ đọc)</mat-label>
-            <input matInput [value]="s.maSach" disabled />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Tên sách</mat-label>
-            <input matInput [(ngModel)]="form.tenSach" />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Tác giả</mat-label>
-            <input matInput [(ngModel)]="form.tacGia" />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Thể loại</mat-label>
-            <mat-select [(ngModel)]="form.theLoaiID">
+          <div class="mt-field">
+            <label>Mã sách (chỉ đọc)</label>
+            <input class="mt-input" [value]="s.maSach" disabled />
+          </div>
+          <div class="mt-field">
+            <label>Tên sách *</label>
+            <input class="mt-input" [(ngModel)]="form.tenSach" />
+          </div>
+          <div class="mt-field">
+            <label>Tác giả *</label>
+            <input class="mt-input" [(ngModel)]="form.tacGia" />
+          </div>
+          <div class="mt-field">
+            <label>Thể loại *</label>
+            <select class="mt-select" [(ngModel)]="form.theLoaiID">
               @for (tl of theLoais(); track tl.id) {
-                <mat-option [value]="tl.id">{{ tl.tenTheLoai }}</mat-option>
+                <option [ngValue]="tl.id">{{ tl.tenTheLoai }}</option>
               }
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Nhà xuất bản</mat-label>
-            <mat-select [(ngModel)]="form.nhaXuatBanID">
+            </select>
+          </div>
+          <div class="mt-field">
+            <label>Nhà xuất bản *</label>
+            <select class="mt-select" [(ngModel)]="form.nhaXuatBanID">
               @for (n of nxbs(); track n.id) {
-                <mat-option [value]="n.id">{{ n.tenNXB }}</mat-option>
+                <option [ngValue]="n.id">{{ n.tenNXB }}</option>
               }
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Năm xuất bản</mat-label>
-            <input matInput type="number" [(ngModel)]="form.namXuatBan" />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Giá bán (VNĐ)</mat-label>
-            <input matInput type="number" [(ngModel)]="form.giaBan" />
-          </mat-form-field>
+            </select>
+          </div>
+          <div class="mt-field">
+            <label>Năm xuất bản *</label>
+            <input type="number" class="mt-input" [(ngModel)]="form.namXuatBan" />
+          </div>
+          <div class="mt-field">
+            <label>Giá bán (VNĐ) *</label>
+            <input type="number" class="mt-input" [(ngModel)]="form.giaBan" />
+          </div>
         </div>
-        <button mat-flat-button class="nut-chinh" (click)="luu()">Lưu cập nhật</button>
+        <div style="margin-top:18px;">
+          <app-mt-button variant="primary" (clicked)="luu()">
+            <lucide-icon [img]="SaveIcon" [size]="16" />
+            <span>Lưu cập nhật</span>
+          </app-mt-button>
+        </div>
       }
     </div>
-  `
+  `,
+  styles: [`
+    .mt-field { display: flex; flex-direction: column; gap: 6px; }
+    .mt-field label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+  `]
 })
 export class GiaoDienCapNhatSachComponent implements OnInit {
+  readonly SearchIcon = Search;
+  readonly SaveIcon = Save;
+
   readonly theLoais = signal<TheLoaiItem[]>([]);
   readonly nxbs = signal<NxbItem[]>([]);
   readonly sach = signal<SachTomTatDto | null>(null);

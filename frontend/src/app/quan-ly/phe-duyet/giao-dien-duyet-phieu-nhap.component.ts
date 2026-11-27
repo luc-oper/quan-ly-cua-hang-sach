@@ -1,119 +1,152 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { AlertTriangle, CheckCircle2, Info, LucideAngularModule, XCircle } from 'lucide-angular';
 import { ApiService } from '../../core/api.service';
 import { PhieuNhapDto, layThongBaoLoi } from '../../core/models';
+import { DataTableColumn, DataTableComponent } from '../../shared/data-table.component';
+import { MtButtonComponent } from '../../shared/mt-button.component';
 import { NgayVnPipe, TienTePipe } from '../../shared/tien-te.pipe';
 import { TrangThaiChipComponent } from '../../shared/trang-thai-chip.component';
-import { XacNhanDialogComponent } from '../../shared/xac-nhan-dialog.component';
 import { TuChoiDialogComponent } from '../../shared/tu-choi-dialog.component';
+import { XacNhanDialogComponent } from '../../shared/xac-nhan-dialog.component';
 
 @Component({
   selector: 'app-giao-dien-duyet-phieu-nhap',
   standalone: true,
-  imports: [MatButtonModule, MatDialogModule, MatSnackBarModule, NgayVnPipe, TienTePipe, TrangThaiChipComponent],
+  imports: [
+    MatDialogModule,
+    MatSnackBarModule,
+    LucideAngularModule,
+    DataTableComponent,
+    MtButtonComponent,
+    NgayVnPipe,
+    TienTePipe,
+    TrangThaiChipComponent
+  ],
   template: `
-    <p class="phu-de-uc">MH16 · UC11 · Phê duyệt phiếu nhập hàng (cộng tồn kho & ghi lịch sử)</p>
     @if (loi()) {
       <div class="banner-thong-bao loi">{{ loi() }}</div>
     }
+
     <div class="bo-cuc-hai-cot">
       <div class="the-noi-dung">
-        <h4 style="margin:0 0 12px 0;">Chờ duyệt ({{ danhSach().length }})</h4>
+        <div class="panel-title">
+          <h4>Phiếu nhập chờ duyệt</h4>
+          <span class="count-pill">{{ danhSach().length }}</span>
+        </div>
+
         @if (danhSach().length === 0) {
-          <p style="color:var(--chu-phu);">Không có phiếu nhập nào đang chờ duyệt.</p>
+          <p class="empty-note">Không có phiếu nhập nào đang chờ duyệt.</p>
         }
-        @for (p of danhSach(); track p.id) {
-          <div class="muc-cho" [class.chon]="dangChon()?.id === p.id" (click)="dangChon.set(p)">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>{{ p.maPhieu }}</strong>
-              <app-trang-thai-chip [trangThai]="p.trangThai" />
-            </div>
-            <div style="font-size:12.5px; color:var(--chu-phu); margin-top:4px;">
-              Đơn {{ p.maDonDatNCC }} · <span class="so-tien">{{ p.tongTienNhap | tienTe }}</span>
-            </div>
-          </div>
-        }
+
+        <div class="queue-list">
+          @for (p of danhSach(); track p.id) {
+            <button
+              type="button"
+              class="queue-card"
+              [class.queue-card--active]="dangChon()?.id === p.id"
+              (click)="dangChon.set(p)">
+              <div class="queue-card__top">
+                <strong>{{ p.maPhieu }}</strong>
+                <app-trang-thai-chip [trangThai]="p.trangThai" />
+              </div>
+              <div class="queue-card__meta">Đơn {{ p.maDonDatNCC }} · {{ p.tenNCC }}</div>
+              <div class="queue-card__meta so-tien">{{ p.tongTienNhap | tienTe }}</div>
+            </button>
+          }
+        </div>
       </div>
 
       <div class="the-noi-dung">
         @if (dangChon(); as p) {
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div class="detail-head">
             <div>
-              <h3 style="margin:0;">{{ p.maPhieu }} (theo {{ p.maDonDatNCC }})</h3>
-              <div style="font-size:13px; color:var(--chu-phu);">
-                NCC: {{ p.tenNCC }} · Người lập: {{ p.tenNguoiLap }} · Ngày lập: {{ p.ngayLap | ngayVn }}
-              </div>
+              <h3>{{ p.maPhieu }} (theo {{ p.maDonDatNCC }})</h3>
+              <p>NCC: {{ p.tenNCC }} · Người lập: {{ p.tenNguoiLap }} · Ngày lập: {{ p.ngayLap | ngayVn }}</p>
             </div>
-            <span class="so-tien" style="font-size:18px;">{{ p.tongTienNhap | tienTe }}</span>
+            <div class="total-highlight">{{ p.tongTienNhap | tienTe }}</div>
           </div>
 
           @if (p.ghiChuChenhLech) {
             <div class="banner-thong-bao canh-bao">
-              ⚠ Ghi chú chênh lệch: {{ p.ghiChuChenhLech }}
+              <lucide-icon [img]="AlertIcon" [size]="18" />
+              <span>Ghi chú chênh lệch: {{ p.ghiChuChenhLech }}</span>
             </div>
           }
 
-          <table class="bang-du-lieu" style="margin-bottom:14px;">
-            <thead>
+          <app-data-table [columns]="cotChiTiet" [empty]="p.chiTiets.length === 0">
+            @for (c of p.chiTiets; track c.id) {
               <tr>
-                <th>Mã sách</th>
-                <th>Tên sách</th>
-                <th class="can-phai">Thực nhận</th>
-                <th class="can-phai">Đơn giá</th>
-                <th class="can-phai">Chiết khấu</th>
-                <th class="can-phai">Thành tiền</th>
-                <th class="can-phai">Tồn → Sau duyệt</th>
+                <td><strong>{{ c.maSach }}</strong></td>
+                <td>{{ c.tenSach }}</td>
+                <td class="can-phai"><strong>{{ c.soLuongThucNhan }}</strong></td>
+                <td class="can-phai">{{ c.donGiaNhap | tienTe }}</td>
+                <td class="can-phai">{{ c.chietKhau | tienTe }}</td>
+                <td class="can-phai so-tien">{{ c.thanhTien | tienTe }}</td>
+                <td class="can-phai">{{ c.tonHienTai }} → <strong>{{ c.tonHienTai + c.soLuongThucNhan }}</strong></td>
               </tr>
-            </thead>
-            <tbody>
-              @for (c of p.chiTiets; track c.id) {
-                <tr>
-                  <td>{{ c.maSach }}</td>
-                  <td>{{ c.tenSach }}</td>
-                  <td class="can-phai"><strong>{{ c.soLuongThucNhan }}</strong></td>
-                  <td class="can-phai">{{ c.donGiaNhap | tienTe }}</td>
-                  <td class="can-phai">{{ c.chietKhau | tienTe }}</td>
-                  <td class="can-phai so-tien">{{ c.thanhTien | tienTe }}</td>
-                  <td class="can-phai">{{ c.tonHienTai }} → <strong>{{ c.tonHienTai + c.soLuongThucNhan }}</strong></td>
-                </tr>
-              }
-            </tbody>
-          </table>
+            }
+          </app-data-table>
 
-          <div class="banner-thong-bao thong-tin">
-            ⓘ Phê duyệt sẽ chuyển qua Đã duyệt, cộng tồn kho một lần, ghi lịch sử biến động và kết thúc ở Đã cập nhật tồn (trong cùng giao dịch).
+          <div class="banner-thong-bao thong-tin" style="margin-top:16px;">
+            <lucide-icon [img]="InfoIcon" [size]="18" />
+            <span>Phê duyệt sẽ chuyển qua Đã duyệt, cộng tồn kho một lần, ghi lịch sử biến động và kết thúc ở Đã cập nhật tồn trong cùng giao dịch.</span>
           </div>
 
-          <div style="display:flex; gap:10px; justify-content:flex-end;">
-            <button mat-stroked-button color="warn" (click)="tuChoi(p)">Từ chối</button>
-            <button mat-flat-button class="nut-chinh" (click)="pheDuyet(p)">Phê duyệt & cộng tồn</button>
+          <div class="action-row">
+            <app-mt-button variant="danger" (clicked)="tuChoi(p)">
+              <lucide-icon [img]="RejectIcon" [size]="16" />
+              <span>Từ chối</span>
+            </app-mt-button>
+            <app-mt-button variant="primary" (clicked)="pheDuyet(p)">
+              <lucide-icon [img]="CheckIcon" [size]="16" />
+              <span>Phê duyệt &amp; cộng tồn</span>
+            </app-mt-button>
           </div>
         } @else {
-          <p style="color:var(--chu-phu);">Chọn một phiếu nhập bên trái để kiểm tra và phê duyệt.</p>
+          <p class="empty-note">Chọn một phiếu nhập bên trái để kiểm tra và phê duyệt.</p>
         }
       </div>
     </div>
   `,
   styles: [`
-    .muc-cho {
-      padding: 10px 12px;
-      border: 1px solid var(--vien);
-      border-radius: 8px;
-      margin-bottom: 8px;
-      cursor: pointer;
-    }
-    .muc-cho.chon {
-      border-color: var(--mau-chinh);
-      background: #f0fdfa;
-    }
+    .panel-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .panel-title h4 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .count-pill { padding: 2px 9px; border-radius: var(--radius-chip); background: var(--brand-100); color: var(--brand-700); font-size: 12px; font-weight: 700; }
+    .queue-list { display: flex; flex-direction: column; gap: 10px; }
+    .queue-card { width: 100%; text-align: left; padding: 14px; border-radius: var(--radius-control); border: 1px solid var(--line); background: var(--bg-surface); cursor: pointer; font-family: inherit; }
+    .queue-card:hover { background: var(--bg-subtle); }
+    .queue-card--active { border-color: var(--brand-600); background: var(--brand-50); }
+    .queue-card__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--text-primary); }
+    .queue-card__meta { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+    .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .detail-head h3 { margin: 0 0 4px 0; font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .detail-head p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+    .total-highlight { font-size: 20px; font-weight: 700; color: var(--brand-700); }
+    .action-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+    .empty-note { color: var(--text-muted); margin: 0; font-size: 13.5px; }
   `]
 })
 export class GiaoDienDuyetPhieuNhapComponent implements OnInit {
+  readonly InfoIcon = Info;
+  readonly AlertIcon = AlertTriangle;
+  readonly CheckIcon = CheckCircle2;
+  readonly RejectIcon = XCircle;
+
   readonly danhSach = signal<PhieuNhapDto[]>([]);
   readonly dangChon = signal<PhieuNhapDto | null>(null);
   readonly loi = signal('');
+
+  readonly cotChiTiet: DataTableColumn[] = [
+    { label: 'Mã sách', width: '90px' },
+    { label: 'Tên sách' },
+    { label: 'Thực nhận', align: 'right', width: '95px' },
+    { label: 'Đơn giá', align: 'right', width: '105px' },
+    { label: 'Chiết khấu', align: 'right', width: '100px' },
+    { label: 'Thành tiền', align: 'right', width: '115px' },
+    { label: 'Tồn → Sau', align: 'right', width: '105px' }
+  ];
 
   constructor(private api: ApiService, private dialog: MatDialog, private snack: MatSnackBar) {}
 

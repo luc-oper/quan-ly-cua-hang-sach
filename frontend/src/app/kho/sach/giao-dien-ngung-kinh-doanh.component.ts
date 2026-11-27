@@ -1,58 +1,97 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { AlertTriangle, Ban, LucideAngularModule, Search } from 'lucide-angular';
 import { ApiService } from '../../core/api.service';
 import { SachTomTatDto, layThongBaoLoi } from '../../core/models';
+import { MtButtonComponent } from '../../shared/mt-button.component';
 import { TrangThaiChipComponent } from '../../shared/trang-thai-chip.component';
 import { XacNhanDialogComponent } from '../../shared/xac-nhan-dialog.component';
 
 @Component({
   selector: 'app-giao-dien-ngung-kinh-doanh',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatDialogModule, MatSnackBarModule, TrangThaiChipComponent],
+  imports: [
+    FormsModule,
+    MatDialogModule,
+    MatSnackBarModule,
+    LucideAngularModule,
+    MtButtonComponent,
+    TrangThaiChipComponent
+  ],
   template: `
-    <p class="phu-de-uc">MH08 · UC06 · Ngừng kinh doanh đầu sách (chuyển trạng thái một chiều)</p>
     <div class="the-noi-dung">
+      <p class="phu-de-uc">MH08 · UC06 · Ngừng kinh doanh đầu sách (chuyển trạng thái một chiều)</p>
       @if (loi()) {
         <div class="banner-thong-bao loi">{{ loi() }}</div>
       }
+
       <div class="thanh-cong-cu">
-        <mat-form-field appearance="outline" style="min-width:260px;">
-          <mat-label>Mã sách</mat-label>
-          <input matInput [(ngModel)]="maSachTim" (keyup.enter)="taiSach()" />
-        </mat-form-field>
-        <button mat-flat-button class="nut-chinh" (click)="taiSach()">Tải sách</button>
+        <input
+          class="mt-input"
+          style="min-width:260px;"
+          [(ngModel)]="maSachTim"
+          (keyup.enter)="taiSach()"
+          placeholder="Nhập mã sách cần ngừng kinh doanh" />
+        <app-mt-button variant="primary" (clicked)="taiSach()">
+          <lucide-icon [img]="SearchIcon" [size]="15" />
+          <span>Tải sách</span>
+        </app-mt-button>
       </div>
 
       @if (sach(); as s) {
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; border:1px solid var(--vien); border-radius:8px; margin-bottom:14px;">
+        <div class="book-summary">
           <div>
-            <div><strong>{{ s.maSach }}</strong> – {{ s.tenSach }}</div>
-            <div style="font-size:13px; color:var(--chu-phu);">{{ s.tacGia }} · Tồn: {{ s.soLuongTon }} · Giữ: {{ s.soLuongGiu }}</div>
+            <div class="book-summary__title"><strong>{{ s.maSach }}</strong> – {{ s.tenSach }}</div>
+            <div class="book-summary__sub">{{ s.tacGia }} · Tồn: {{ s.soLuongTon }} · Giữ: {{ s.soLuongGiu }}</div>
           </div>
           <app-trang-thai-chip [trangThai]="s.trangThaiKinhDoanh" />
         </div>
 
         <div class="banner-thong-bao canh-bao">
-          ⚠ Sau khi ngừng kinh doanh, sách vẫn tra cứu được nhưng không thể đặt nhập, đặt trước hoặc bán trực tiếp (không có thao tác kinh doanh lại).
+          <lucide-icon [img]="AlertIcon" [size]="18" />
+          <span>Sau khi ngừng kinh doanh, sách vẫn tra cứu được nhưng không thể đặt nhập, đặt trước hoặc bán trực tiếp (không có thao tác kinh doanh lại).</span>
         </div>
 
-        <button
-          mat-flat-button
-          class="nut-nguy-hiem"
+        <app-mt-button
+          variant="danger"
           [disabled]="s.trangThaiKinhDoanh !== 'DangKinhDoanh'"
-          (click)="xacNhanNgung(s)">
-          Ngừng kinh doanh sách này
-        </button>
+          (clicked)="xacNhanNgung(s)">
+          <lucide-icon [img]="BanIcon" [size]="16" />
+          <span>Ngừng kinh doanh sách này</span>
+        </app-mt-button>
       }
     </div>
-  `
+  `,
+  styles: [`
+    .book-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
+      margin-bottom: 16px;
+    }
+    .book-summary__title {
+      font-size: 14.5px;
+      color: var(--text-primary);
+    }
+    .book-summary__sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+  `]
 })
 export class GiaoDienNgungKinhDoanhComponent {
+  readonly SearchIcon = Search;
+  readonly AlertIcon = AlertTriangle;
+  readonly BanIcon = Ban;
+
   readonly sach = signal<SachTomTatDto | null>(null);
   readonly loi = signal('');
   maSachTim = '';

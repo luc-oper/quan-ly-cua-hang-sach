@@ -1,71 +1,86 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { LucideAngularModule, MapPin, Search } from 'lucide-angular';
 import { ApiService } from '../../core/api.service';
 import { SachTomTatDto, ViTriItem, layThongBaoLoi } from '../../core/models';
+import { MtButtonComponent } from '../../shared/mt-button.component';
 
 @Component({
   selector: 'app-giao-dien-vi-tri-luu-tru',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatSnackBarModule],
+  imports: [FormsModule, MatSnackBarModule, LucideAngularModule, MtButtonComponent],
   template: `
-    <p class="phu-de-uc">MH07 · UC05 · Thiết lập / thay đổi vị trí lưu trữ chính (3 cấp: Khu vực – Dãy kệ – Ngăn kệ)</p>
     <div class="the-noi-dung">
+      <p class="phu-de-uc">MH07 · UC05 · Thiết lập / thay đổi vị trí lưu trữ chính (Khu vực → Dãy kệ → Ngăn kệ)</p>
       @if (loi()) {
         <div class="banner-thong-bao loi">{{ loi() }}</div>
       }
+
       <div class="thanh-cong-cu">
-        <mat-form-field appearance="outline" style="min-width:260px;">
-          <mat-label>Mã sách (vd: S00038)</mat-label>
-          <input matInput [(ngModel)]="maSachTim" (keyup.enter)="taiSach()" />
-        </mat-form-field>
-        <button mat-flat-button class="nut-chinh" (click)="taiSach()">Tải sách</button>
+        <input
+          class="mt-input"
+          style="min-width:260px;"
+          [(ngModel)]="maSachTim"
+          (keyup.enter)="taiSach()"
+          placeholder="Nhập mã sách (vd: S00038)" />
+        <app-mt-button variant="primary" (clicked)="taiSach()">
+          <lucide-icon [img]="SearchIcon" [size]="15" />
+          <span>Tải sách</span>
+        </app-mt-button>
       </div>
 
       @if (sach(); as s) {
         <div class="banner-thong-bao thong-tin">
-          <strong>{{ s.maSach }}</strong> – {{ s.tenSach }} · Vị trí hiện tại: <strong>{{ s.moTaViTri || 'Chưa gán vị trí' }}</strong>
+          <lucide-icon [img]="MapPinIcon" [size]="18" />
+          <span><strong>{{ s.maSach }}</strong> – {{ s.tenSach }} · Vị trí hiện tại: <strong>{{ s.moTaViTri || 'Chưa gán vị trí' }}</strong></span>
         </div>
 
         <div class="luoi-form">
-          <mat-form-field appearance="outline">
-            <mat-label>Khu vực</mat-label>
-            <mat-select [ngModel]="khuVuc()" (ngModelChange)="chonKhuVuc($event)">
+          <div class="mt-field">
+            <label>Khu vực</label>
+            <select class="mt-select" [ngModel]="khuVuc()" (ngModelChange)="chonKhuVuc($event)">
               @for (kv of dsKhuVuc(); track kv) {
-                <mat-option [value]="kv">{{ kv }}</mat-option>
+                <option [value]="kv">{{ kv }}</option>
               }
-            </mat-select>
-          </mat-form-field>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Dãy kệ</mat-label>
-            <mat-select [ngModel]="dayKe()" (ngModelChange)="chonDayKe($event)">
+            </select>
+          </div>
+          <div class="mt-field">
+            <label>Dãy kệ</label>
+            <select class="mt-select" [ngModel]="dayKe()" (ngModelChange)="chonDayKe($event)">
               @for (dk of dsDayKe(); track dk) {
-                <mat-option [value]="dk">{{ dk }}</mat-option>
+                <option [value]="dk">{{ dk }}</option>
               }
-            </mat-select>
-          </mat-form-field>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Ngăn kệ</mat-label>
-            <mat-select [(ngModel)]="viTriIdChon">
+            </select>
+          </div>
+          <div class="mt-field">
+            <label>Ngăn kệ</label>
+            <select class="mt-select" [(ngModel)]="viTriIdChon">
               @for (vt of dsNganKe(); track vt.id) {
-                <mat-option [value]="vt.id">{{ vt.nganKe }} ({{ vt.maViTri }})</mat-option>
+                <option [ngValue]="vt.id">{{ vt.nganKe }} ({{ vt.maViTri }})</option>
               }
-            </mat-select>
-          </mat-form-field>
+            </select>
+          </div>
         </div>
 
-        <button mat-flat-button class="nut-chinh" [disabled]="!viTriIdChon" (click)="capNhat()">Cập nhật vị trí</button>
+        <div style="margin-top:18px;">
+          <app-mt-button variant="primary" [disabled]="!viTriIdChon" (clicked)="capNhat()">
+            <lucide-icon [img]="MapPinIcon" [size]="16" />
+            <span>Cập nhật vị trí</span>
+          </app-mt-button>
+        </div>
       }
     </div>
-  `
+  `,
+  styles: [`
+    .mt-field { display: flex; flex-direction: column; gap: 6px; }
+    .mt-field label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+  `]
 })
 export class GiaoDienViTriLuuTruComponent implements OnInit {
+  readonly SearchIcon = Search;
+  readonly MapPinIcon = MapPin;
+
   readonly viTris = signal<ViTriItem[]>([]);
   readonly sach = signal<SachTomTatDto | null>(null);
   readonly khuVuc = signal('');
